@@ -3,15 +3,15 @@
 Read this file first at the start of every session. The block between the AUTO markers is rewritten every day by `scripts/refresh_status.py` (scheduled task, early morning Europe/Berlin). Everything outside the markers is maintained by hand and by Claude during work sessions, and the daily job never touches it.
 
 <!-- AUTO:START -->
-_Auto-refreshed: 2026-11-19 12:44 (Europe/Berlin)._
+_Auto-refreshed: 2026-12-11 14:45 (Europe/Berlin)._
 
 ### Snapshot
 
-- Today: Thu 2026-11-19 (work day); next work day: Fri 2026-11-20
+- Today: Fri 2026-12-11 (work day); next work day: Mon 2026-12-14
 - Stage: pre-launch, nothing published yet
 - Next in the pipeline: #1 "3 Lines That Make AI Useful": next stage is Voiceover
-- Skills installed: 73 committed in `.claude/skills/` (+1 fetched by `scripts/setup.sh`, present in this environment)
-- Files: ideas 2, scripts 9, thumbnails 4, motion 111, voiceover 10, published 11, research 7
+- Skills installed: 74 committed in `.claude/skills/`
+- Files: ideas 2, scripts 10, thumbnails 4, motion 329, voiceover 12, published 12, research 7
 
 ### Pipeline (from `channel/ideas/first-12-ideas.md`)
 
@@ -32,7 +32,7 @@ _Auto-refreshed: 2026-11-19 12:44 (Europe/Berlin)._
 
 ### Last 10 commits
 
-- 2026-11-18  Smart-glasses package v2 (creator-studio): live YouTube query check, new title, description, tags, hashtags; cover prompt v2
+- 2026-11-19  Add lemo-opuscar skill (unmodified upstream copy) with license notices
 <!-- AUTO:END -->
 
 ## Current focus (update at the end of every work session)
@@ -52,10 +52,13 @@ _Auto-refreshed: 2026-11-19 12:44 (Europe/Berlin)._
 
 - Smart-glasses Short (2026-11-17, `special-smart-glasses`): topic from a live YouTube scan of AI news (Korea's tax exam top scorer, 397.5 of 400, confessed on 2026-11-15 to a tiny camera, a phone and generative AI; smart glasses were suspected but not named). Facts with two sources each: `channel/research/special-smart-glasses.facts.md`. Script (owner approved, hook 61): `channel/scripts/special-smart-glasses.md`, with the owner's new fixed line "If you love AI stories like this, like and subscribe to Brainmaxx." and a yes/no comment question last. Voice: ElevenLabs Eleven v4, "Jon - Catalyst", owner chose take 2 (46.29 s), mp3 and owner cover sent in chat; word times `channel/voiceover/special-smart-glasses.words.json`. Look copied from the latest published Short (Fable 5.2: floating slab, Brainmaxx robot with screen face, game HUD), checked live on YouTube with Claude in Chrome; the Fable and AI-lies projects are NOT in this repo (owner's Mac), so the robot and HUD were rebuilt in `channel/motion/special-smart-glasses/`. Cover prompt: `channel/thumbnails/special-smart-glasses.cover-prompt.md`. Upload package + SRT: `channel/published/special-smart-glasses.md`. Re-rendered 2026-11-18 from the repo source after the first render was lost (54 min, 2 workers; `check_short.py` 0 FAIL 0 WARN, -14.4 LUFS, no black frames); master and 8 Mbps copy sent in chat, not committed. v2 the same day after the owner asked for a bug pass: caption word spacing (active word scale 1.08, margin 0.15em), shots reframed so captions never cover the glasses or the desk items, cloud lowered into frame and hidden after its beat, phone floats up beside the robot, bigger matte microphones, sound rings face the camera (no stray lines), no beam re-draw in the hero shot, lens view aims at a textured exam paper and is darker, glasses copy with "?" on the confession desk, softer spotlight, EXAM board moved and shown only in wide shots, bigger speaker grilles and arcs, CTA moved above the robot with outlined labels, larger confession note. v2 `check_short.py` 0 FAIL 0 WARN, -14.4 LUFS, no black frames. NEXT: Gate B (owner watches), then the owner uploads.
 
+- AI robot line Short (2026-12-11, `special-ai-robot-line`): remake of the owner's reference Short structure (tie your shoe, a line forms, offers escalate, covered shop, note under the shutter) with 300 AI robots; featured stylized robots named ChatGPT, Gemini, Claude, Sora, Veo, Kling, Grok (no logos, on-screen "fictional characters" label). Ending on the owner's request: numbered options (comment 1, 2 or 3) with the question "What are the AIs fighting over?". Script `channel/scripts/special-ai-robot-line.md`; voice Eleven v4 "Jon - Catalyst" take 1 (57.44 s), downloaded through the owner's Mac (built-in browser to ~/Downloads, then staged), Scribe word times in `channel/voiceover/special-ai-robot-line.words.json`. Motion `channel/motion/special-ai-robot-line/` (rendered here in 18 min with 3 workers on 4 cores). Master 58.6 s, -14.3 LUFS, `check_short.py` 0 FAIL 0 WARN, no dark frames; 8 Mbps copy delivered to the owner's Mac (`~/Desktop/Claude Motion/ai-robot-line/`). Upload package draft `channel/published/special-ai-robot-line.md`. NEXT: Gate B (owner watches), cover image from the owner if wanted.
+
 ## Decisions made
 
 - 2026-11-19: skill `lemo-opuscar` added (`.claude/skills/lemo-opuscar/`, unmodified from upstream github.com/lemomo-ai/lemo-opuscar at `00a7f9e`; SKILL.md is CC BY-NC 4.0, setup.sh is MIT, see `THIRD_PARTY_NOTICES.md`). The library is fetched into `~/lemo-opuscar` on first use, not committed. Bootstrap tested in the cloud container (clone and `setup.sh` run, no `deps`); not tested: `deps` (Playwright browser download) or any render, and ffmpeg here is 6.1 while the library wants 7+. Try it on the owner's Mac first.
 
+- 2026-12-11: for the AI robot line Short the owner asked for numbered comment options (1, 2 or 3) instead of the yes/no question; the signature line stays.
 - 2026-11-17: every video ends with the fixed line "If you love AI stories like this, like and subscribe to Brainmaxx." and then a yes/no question for the comments (owner's rule). Stories are told for a broad Explore audience. The style reference for new Shorts is the latest published one (Fable 5.2 look), combined with the build-step-by-step chain when it fits.
 
 - 2026-11-11: water-well Short uses the floating earth-block cutaway, a problem animation before every part, ElevenLabs voice "Jon - Catalyst" (take 1), and the owner's cover image held about 1 s at the end.

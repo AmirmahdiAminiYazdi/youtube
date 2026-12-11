@@ -1,0 +1,161 @@
+<template>
+  <!-- special-ai-robot-line HUD (hand-written). Game-style HUD in the Brainmaxx look: hook title, robots-in-line counter,
+       TOP OFFER panel with rolling numbers and bonus chips, OPENS IN countdown, final numbered question card.
+       All times are voiceover word times of take 1 (channel/voiceover/special-ai-robot-line.words.json). -->
+  <style>
+    @font-face { font-family: "BrandOutfit"; src: url("assets/fonts/Outfit-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "BrandOutfit"; src: url("assets/fonts/Outfit-Regular.ttf"); font-weight: 400; }
+    #root { position: absolute; inset: 0; font-family: "BrandOutfit", sans-serif; color: #F4F1EA; pointer-events: none; }
+    .band { position: absolute; left: 0; width: 1080px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .stroke { -webkit-text-stroke: 14px #0B1B33; paint-order: stroke fill; text-shadow: 0 12px 44px rgba(3, 9, 20, 0.9); }
+    .t-big { font-weight: 700; font-size: 150px; line-height: 0.95; }
+    .t-sub { font-weight: 700; font-size: 96px; line-height: 1; color: #FF7A3D; letter-spacing: 0.02em; margin-top: 10px; }
+    .disc { position: absolute; left: 0; top: 128px; width: 1080px; text-align: center; font-weight: 400; font-size: 24px; letter-spacing: 0.16em; color: rgba(244, 241, 234, 0.6);
+            -webkit-text-stroke: 5px rgba(11, 27, 51, 0.9); paint-order: stroke fill; }
+    .panel { position: absolute; border-radius: 30px; background: linear-gradient(160deg, rgba(23, 46, 82, 0.93), rgba(11, 27, 51, 0.95));
+             border: 3px solid rgba(25, 195, 177, 0.65); box-shadow: 0 18px 50px rgba(2, 8, 18, 0.65), 0 0 30px rgba(25, 195, 177, 0.18); }
+    #offer { left: 44px; top: 178px; width: 600px; padding: 18px 28px 20px; }
+    .pk { font-weight: 700; font-size: 28px; letter-spacing: 0.22em; color: #FF7A3D; display: flex; align-items: center; gap: 12px; }
+    .pk i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #FF7A3D; box-shadow: 0 0 12px #FF7A3D; }
+    .valwrap { position: relative; height: 104px; margin-top: 4px; }
+    .val { position: absolute; left: 0; top: 0; font-weight: 700; font-size: 84px; line-height: 104px; color: #F4F1EA; white-space: nowrap; opacity: 0; }
+    .val.fin { color: #5bd38a; }
+    .bywrap { position: relative; height: 40px; }
+    .by { position: absolute; left: 0; top: 0; font-weight: 400; font-size: 32px; color: rgba(244, 241, 234, 0.85); opacity: 0; white-space: nowrap; }
+    .by b { font-weight: 700; color: #19C3B1; }
+    #chips { position: absolute; left: 44px; top: 420px; width: 600px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .chip { display: inline-flex; align-items: center; gap: 12px; padding: 8px 24px 8px 10px; border-radius: 40px; background: rgba(11, 27, 51, 0.9); border: 3px solid #19C3B1;
+            font-weight: 700; font-size: 36px; letter-spacing: 0.04em; opacity: 0; box-shadow: 0 10px 30px rgba(2, 8, 18, 0.55); }
+    .chip .pl { width: 44px; height: 44px; border-radius: 50%; background: #19C3B1; color: #0B1B33; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+    .chip.o { border-color: #FF7A3D; } .chip.o .pl { background: #FF7A3D; }
+    #line { right: 44px; top: 178px; width: 330px; padding: 14px 24px 16px; text-align: right; }
+    #line .pk { justify-content: flex-end; color: #19C3B1; } #line .pk i { background: #19C3B1; box-shadow: 0 0 12px #19C3B1; }
+    .numwrap { position: relative; height: 80px; }
+    .num { position: absolute; right: 0; top: 0; font-weight: 700; font-size: 72px; line-height: 80px; opacity: 0; }
+    #timer { right: 44px; top: 330px; width: 330px; padding: 14px 24px 16px; text-align: right; }
+    #timer .pk { justify-content: flex-end; color: #F4F1EA; } #timer .pk i { background: #F4F1EA; box-shadow: none; }
+    .tm { position: absolute; right: 0; top: 0; font-weight: 700; font-size: 72px; line-height: 80px; opacity: 0; font-variant-numeric: tabular-nums; }
+    #qcard { left: 70px; top: 214px; width: 940px; padding: 34px 40px 36px; border-radius: 44px; }
+    .qk { font-weight: 700; font-size: 30px; letter-spacing: 0.24em; color: #FF7A3D; }
+    .qt { font-weight: 700; font-size: 76px; line-height: 1.02; margin-top: 12px; }
+    .qt span { color: #19C3B1; }
+    .opt { display: flex; align-items: center; gap: 26px; margin-top: 26px; padding: 16px 22px; border-radius: 28px; background: rgba(244, 241, 234, 0.06); border: 3px solid rgba(244, 241, 234, 0.16); opacity: 0; }
+    .on { position: relative; width: 92px; height: 92px; border-radius: 50%; background: #19C3B1; color: #0B1B33; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 60px; flex: none; }
+    .ot { font-weight: 700; font-size: 56px; line-height: 1.02; }
+    .opt.hot { border-color: #19C3B1; background: rgba(25, 195, 177, 0.14); }
+    #cpill { position: absolute; left: 0; top: 1010px; width: 1080px; display: flex; justify-content: center; }
+    #cpill div { padding: 18px 44px; border-radius: 60px; background: #FF7A3D; color: #0B1B33; font-weight: 700; font-size: 52px; letter-spacing: 0.08em; box-shadow: 0 14px 40px rgba(255, 122, 61, 0.45); }
+    #shh { font-weight: 700; font-size: 120px; color: rgba(244, 241, 234, 0.9); letter-spacing: 0.2em; }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1080" data-height="1920">
+    <div id="disc" class="clip disc" data-start="0" data-duration="58.45">ILLUSTRATION · FICTIONAL ROBOT CHARACTERS · NOT REAL PRODUCTS</div>
+
+    <!-- hook (frame 0 = thumbnail) -->
+    <div id="hud-hook" class="clip band" data-start="0" data-duration="2.75" style="top: 230px">
+      <div class="t-big stroke" id="h1">300 AI ROBOTS</div>
+      <div class="t-sub stroke" id="h2">WANT YOUR SPOT</div>
+    </div>
+
+    <!-- robots in line -->
+    <div id="line" class="clip panel" data-start="3.0" data-duration="30.7">
+      <div class="pk">IN LINE <i></i></div>
+      <div class="numwrap" id="lnums"></div>
+    </div>
+
+    <!-- top offer -->
+    <div id="offer" class="clip panel" data-start="9.3" data-duration="32.9">
+      <div class="pk"><i></i>TOP OFFER</div>
+      <div class="valwrap" id="vals"></div>
+      <div class="bywrap">
+        <div class="by" id="by0">from <b>ChatGPT</b></div><div class="by" id="by1">from <b>Gemini</b></div>
+        <div class="by" id="by2">from <b>Claude</b></div><div class="by" id="by3">from <b>Grok</b></div>
+      </div>
+    </div>
+    <div id="chips" class="clip" data-start="18.5" data-duration="23.7">
+      <div class="chip" id="ch0"><div class="pl">+</div>1M FREE TOKENS</div>
+      <div class="chip o" id="ch1"><div class="pl">!</div>LEAVE BEFORE 9:00</div>
+      <div class="chip" id="ch2"><div class="pl">+</div>FAME</div>
+      <div class="chip" id="ch3"><div class="pl">+</div>ROCKET SEAT</div>
+    </div>
+
+    <!-- opens in -->
+    <div id="timer" class="clip panel" data-start="13.4" data-duration="28.8">
+      <div class="pk">OPENS IN <i></i></div>
+      <div class="numwrap" id="tnums"></div>
+    </div>
+
+    <div id="hud-shh" class="clip band" data-start="36.9" data-duration="1.35" style="top: 640px"><div id="shh" class="stroke">. . .</div></div>
+
+    <!-- final question -->
+    <div id="qcard" class="clip panel" data-start="46.4" data-duration="12.05">
+      <div class="qk">YOU DECIDE</div>
+      <div class="qt" id="qt">WHAT ARE THE AIs <span>FIGHTING OVER?</span></div>
+      <div class="opt" id="o1"><div class="on">1</div><div class="ot">THE OFF SWITCH</div></div>
+      <div class="opt" id="o2"><div class="on">2</div><div class="ot">THE FIRST REAL AGI</div></div>
+      <div class="opt" id="o3"><div class="on">3</div><div class="ot">THE LAST JOB ONLY HUMANS CAN DO</div></div>
+    </div>
+    <div id="cpill" class="clip" data-start="56.5" data-duration="1.95"><div id="cp">COMMENT 1, 2 OR 3</div></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ease = "back.out(2.2)";
+      // hook: fully visible at frame 0, small pulse, exit
+      tl.fromTo("#h1", { scale: 1 }, { scale: 1.06, duration: 0.18, ease: "power2.out" }, 2.88);
+      tl.to("#hud-hook", { opacity: 0, y: -40, duration: 0.2, ease: "power2.in" }, 2.5);
+      // counter 0 -> 300 (discrete steps)
+      const L = document.getElementById("lnums"); const ln = [0, 4, 12, 27, 48, 76, 109, 146, 183, 219, 251, 276, 293, 300];
+      ln.forEach((v, i) => { const s = document.createElement("div"); s.className = "num"; s.id = "ln" + i; s.textContent = v; L.appendChild(s); });
+      tl.fromTo("#line", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 3.0);
+      ln.forEach((v, i) => { const t0 = 3.05 + i * 0.16; tl.set("#ln" + i, { opacity: 1 }, t0); if (i < ln.length - 1) tl.set("#ln" + i, { opacity: 0 }, t0 + 0.16); });
+      tl.fromTo("#ln13", { scale: 1 }, { scale: 1.25, duration: 0.12, transformOrigin: "100% 50%" }, 5.13);
+      tl.to("#ln13", { scale: 1, duration: 0.25, ease }, 5.25);
+      tl.to("#line", { opacity: 0, duration: 0.2 }, 33.5);
+      // top offer values with rolling steps
+      const V = document.getElementById("vals");
+      const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
+      const jumps = [[0, 10000, 9.44, "#by0"], [10000, 200000, 17.09, "#by1"], [200000, 2000000, 22.29, "#by2"], [2000000, 20000000, 31.28, "#by3"]];
+      let k = 0, prev = null;
+      tl.fromTo("#offer", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, 9.3);
+      jumps.forEach(([a, b, t0, by], j) => {
+        const steps = 9;
+        for (let i = 1; i <= steps; i++) {
+          const u = i / steps, v = a + (b - a) * (1 - Math.pow(1 - u, 2.2));
+          const s = document.createElement("div"); s.className = "val" + (i === steps ? " fin" : ""); s.id = "v" + k; s.textContent = fmt(i === steps ? b : Math.round(v / 1000) * 1000 || v); V.appendChild(s);
+          const ts = t0 + (i - 1) * 0.05;
+          if (prev) tl.set(prev, { opacity: 0 }, ts);
+          tl.set("#v" + k, { opacity: 1 }, ts); prev = "#v" + k; k++;
+        }
+        tl.fromTo(prev, { scale: 1.18, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.3, ease }, t0 + steps * 0.05);
+        if (j > 0) tl.to(jumps[j - 1][3], { opacity: 0, duration: 0.1 }, t0);
+        tl.fromTo(by, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "expo.out" }, t0 + 0.05);
+        tl.fromTo("#offer", { boxShadow: "0 18px 50px rgba(2,8,18,0.65), 0 0 80px rgba(91,211,138,0.7)" }, { boxShadow: "0 18px 50px rgba(2,8,18,0.65), 0 0 30px rgba(25,195,177,0.18)", duration: 0.7 }, t0 + 0.4);
+      });
+      // bonus chips
+      [["#ch0", 18.64], ["#ch1", 23.92], ["#ch2", 28.24], ["#ch3", 32.96]].forEach(([s, t0]) => tl.fromTo(s, { opacity: 0, x: -50, scale: 0.7 }, { opacity: 1, x: 0, scale: 1, duration: 0.4, ease }, t0));
+      tl.fromTo("#ch1", { scale: 1 }, { scale: 1.12, duration: 0.15, repeat: 1, yoyo: true }, 24.4);
+      // opens in: 15:00 counting down, one tick every 0.25 s
+      const TN = document.getElementById("tnums"); let sec = 15 * 60, n = 0;
+      for (let t = 13.5; t < 42.2; t += 0.25) { const mm = Math.floor(sec / 60), ss = sec % 60; const s = document.createElement("div"); s.className = "tm"; s.id = "tm" + n; s.textContent = mm + ":" + String(ss).padStart(2, "0"); TN.appendChild(s);
+        tl.set("#tm" + n, { opacity: 1 }, t); tl.set("#tm" + n, { opacity: 0 }, t + 0.25); sec--; n++; }
+      tl.fromTo("#timer", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 13.4);
+      tl.fromTo("#timer", { borderColor: "#FF7A3D", scale: 1.1 }, { borderColor: "rgba(25,195,177,0.65)", scale: 1, duration: 0.6, ease: "power2.out", transformOrigin: "100% 0%" }, 24.4);
+      // dead silent: the HUD dims
+      tl.to(["#offer", "#chips", "#timer", "#line"], { opacity: 0.3, duration: 0.25 }, 36.96);
+      tl.to(["#offer", "#chips", "#timer"], { opacity: 1, duration: 0.25 }, 38.3);
+      tl.fromTo("#shh", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease }, 36.96);
+      tl.to("#shh", { opacity: 0, duration: 0.2 }, 38.0);
+      tl.to(["#offer", "#chips", "#timer"], { opacity: 0, y: -30, duration: 0.25, ease: "power2.in" }, 41.95);
+      // final question card
+      tl.fromTo("#qcard", { opacity: 0, y: 80, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 46.45);
+      tl.fromTo("#qt span", { color: "#F4F1EA" }, { color: "#19C3B1", duration: 0.2 }, 47.6);
+      [["#o1", 48.8, 50.7], ["#o2", 50.72, 53.5], ["#o3", 53.52, 56.5]].forEach(([s, t0, t1]) => {
+        tl.fromTo(s, { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.4, ease }, t0);
+        tl.set(s, { className: "opt hot" }, t0); tl.set(s, { className: "opt" }, t1);
+        tl.fromTo(s + " .on", { scale: 1.4 }, { scale: 1, duration: 0.35, ease }, t0); });
+      tl.fromTo("#cp", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease }, 56.6);
+      tl.to("#cp", { scale: 1.08, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 57.1);
+      window.__timelines["hud"] = tl;
+    })();
+  </script>
+</template>
